@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+build/
+qnx-toolchain.cmake
+qnx.mk
+evidence/*.log
+.DS_Store

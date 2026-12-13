@@ -1,0 +1,731 @@
+[
+  {
+    "id": "HDR-EPOLL",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:sys/epoll\\.h)$"
+    ],
+    "title": "Linux epoll header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Use <poll.h> or isolate a QNX pulse backend behind the event-loop interface.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: poll()",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-EVENTFD",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:sys/eventfd\\.h)$"
+    ],
+    "title": "Linux eventfd header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Use a pipe for pollable wakeups or use <sys/neutrino.h> for MsgSendPulse().",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pipe(), MsgSendPulse()",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-SIGNALFD",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:sys/signalfd\\.h)$"
+    ],
+    "title": "Linux signalfd header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Use <signal.h> with sigwaitinfo() or route notifications to a QNX channel.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: sigwaitinfo()",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-TIMERFD",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:sys/timerfd\\.h)$"
+    ],
+    "title": "Linux timerfd header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Use <time.h> for POSIX timers or use TimerCreate() with SIGEV_PULSE on QNX.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: TimerCreate()",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-INOTIFY",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:sys/inotify\\.h)$"
+    ],
+    "title": "Linux inotify header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Remove the include and use periodic metadata checks or notifications supplied by a resource manager you control.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 Writing a Resource Manager: Handling private messages and pulses",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-URING",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:(?:sys|linux)/io_uring\\.h|liburing(?:/[^ ]+)?\\.h)$"
+    ],
+    "title": "Linux io_uring header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Use worker threads and a QNX pulse to signal completion, or evaluate POSIX AIO for supported descriptors.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: aio_read(), MsgSendPulse()",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-LINUX",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:linux/(?!io_uring\\.h$)[^ ]+\\.h)$"
+    ],
+    "title": "Linux UAPI header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Replace the interface with POSIX or the equivalent documented QNX service and isolate platform-specific headers.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-SYSCALL",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:sys/syscall\\.h)$"
+    ],
+    "title": "Linux raw syscall header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Replace direct kernel calls with documented POSIX functions or QNX C library interfaces.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_self(), getpid()",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "HDR-EXECINFO",
+    "severity": "blocker",
+    "category": "Linux headers",
+    "patterns": [
+      "^(?:execinfo\\.h)$"
+    ],
+    "title": "GNU execinfo header",
+    "why": "This Linux or GNU header exposes an interface outside the QNX SDP 8.0 system API.",
+    "fix": "Remove the GNU dependency and use QNX GDB or dumper for diagnostics.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 Technotes: Backtraces",
+    "scopes": [
+      "include"
+    ]
+  },
+  {
+    "id": "API-EPOLL",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:epoll_create1?|epoll_ctl|epoll_wait|epoll_pwait2?)\\s*\\("
+    ],
+    "title": "epoll event loop",
+    "why": "QNX does not provide the Linux epoll instance and registration API.",
+    "fix": "Use poll() or select() for descriptor readiness. Rework edge-triggered handlers and consider pulses for native events.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: poll(), MsgReceive()"
+  },
+  {
+    "id": "API-EVENTFD",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:eventfd(?:_read|_write)?)\\s*\\("
+    ],
+    "title": "eventfd wakeup",
+    "why": "The Linux eventfd counter and its descriptor readiness semantics are Linux-specific.",
+    "fix": "Use a nonblocking pipe for wakeups and keep the count separately, or post a MsgSendPulse() to a QNX channel.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pipe(), MsgSendPulse()"
+  },
+  {
+    "id": "API-SIGNALFD",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:signalfd)\\s*\\("
+    ],
+    "title": "signalfd signal delivery",
+    "why": "QNX does not turn a Linux signalfd signal mask into a readable descriptor.",
+    "fix": "Block the signals and receive them with sigwaitinfo() in a dedicated thread. Notify the main loop through a pipe or QNX pulse.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_sigmask(), sigwaitinfo()"
+  },
+  {
+    "id": "API-TIMERFD",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:timerfd_(?:create|settime|gettime))\\s*\\("
+    ],
+    "title": "timerfd timer",
+    "why": "Linux timerfd reports expirations by reading a descriptor. QNX timers use event notifications.",
+    "fix": "Use timer_create() with SIGEV_PULSE on QNX, receive the pulse on a channel, and revisit overrun accounting.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: timer_create(), timer_getoverrun()"
+  },
+  {
+    "id": "API-INOTIFY",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:inotify_(?:init1?|add_watch|rm_watch))\\s*\\("
+    ],
+    "title": "inotify file watches",
+    "why": "QNX has no direct equivalent to the Linux inotify watch queue.",
+    "fix": "Poll file metadata where acceptable or use a notification protocol supplied by a resource manager you control.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 Writing a Resource Manager: Handling private messages and pulses"
+  },
+  {
+    "id": "API-URING",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:io_uring_\\w+)\\s*\\("
+    ],
+    "title": "io_uring submission and completion",
+    "why": "io_uring requires a Linux kernel and its shared ring ABI.",
+    "fix": "Replace the queue with bounded workers that report completions by pulse. Preserve ordering, cancellation and backpressure explicitly.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_create(), MsgSendPulse()"
+  },
+  {
+    "id": "NET-PACKET",
+    "severity": "warning",
+    "category": "Networking",
+    "patterns": [
+      "\\b(?:AF_PACKET|PF_PACKET|SOCK_PACKET)\\b"
+    ],
+    "title": "Linux packet sockets",
+    "why": "io-sock uses a BSD-derived networking stack. Linux packet socket addressing and options are not portable.",
+    "fix": "Use the io-sock BPF interface for capture where appropriate, and confirm the required raw socket operations. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 io-sock User's Guide: BPF and socket API"
+  },
+  {
+    "id": "API-TID",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "\\bsyscall\\s*\\(\\s*(?:SYS_|__NR_)\\w+"
+    ],
+    "title": "Raw Linux syscall",
+    "why": "Linux syscall numbers and raw syscall() calls are part of the Linux kernel ABI and have no QNX equivalent.",
+    "fix": "Replace each raw call with the documented QNX/POSIX API for the operation. For thread identity use pthread_self() and pthread_equal(); for process identity use getpid().",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_self(), getpid()"
+  },
+  {
+    "id": "API-GETTID",
+    "severity": "info",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "(?<!\\w)\\bgettid\\s*\\("
+    ],
+    "title": "Thread ID via gettid()",
+    "why": "QNX SDP 8.0 provides gettid() in <process.h> (libc), so the call itself ports. The returned value is a QNX thread ID, not a Linux kernel tid: code that assumes Linux tid semantics (for example feeding it to Linux-only interfaces) still needs review.",
+    "fix": "Keep gettid() for QNX thread identity where that is what you mean; use pthread_self()/pthread_equal() for pthread identity comparisons. Verify any place that treats the value as a Linux tid.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: gettid()"
+  },
+  {
+    "id": "API-PRCTL",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:prctl)\\s*\\("
+    ],
+    "title": "Linux process control",
+    "why": "prctl options describe Linux-specific process state and policy.",
+    "fix": "Review each option. Use procmgr_ability() for QNX abilities where the operation and security policy correspond.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: procmgr_ability()"
+  },
+  {
+    "id": "API-CLONE",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:clone3?)\\s*\\("
+    ],
+    "title": "Linux clone",
+    "why": "Linux clone flags can select resource sharing or namespace semantics outside POSIX.",
+    "fix": "Use pthread_create() for threads or posix_spawn() for another process. Redesign custom sharing or isolation.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_create(), posix_spawn()"
+  },
+  {
+    "id": "API-FUTEX",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:futex(?:_waitv)?)\\s*\\(",
+      "\\b(?:FUTEX_\\w+)\\b"
+    ],
+    "title": "Direct Linux futex use",
+    "why": "Linux futex operations have a Linux-specific wait and wake ABI.",
+    "fix": "Use pthread mutexes and condition variables, or semaphores. Select a documented mutex protocol for priority-sensitive paths.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_mutexattr_setprotocol()"
+  },
+  {
+    "id": "API-SCHED",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "\\b(?:SCHED_DEADLINE|SCHED_BATCH)\\b"
+    ],
+    "title": "Linux scheduling policy",
+    "why": "Linux batch and deadline scheduling policies do not translate to QNX priority and policy semantics.",
+    "fix": "Assess SCHED_FIFO, SCHED_RR or the default policy against latency needs, and review PTHREAD_PRIO_INHERIT for contended mutexes.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 System Architecture: Thread scheduling"
+  },
+  {
+    "id": "API-ISOLATION",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:unshare|setns|pivot_root|cgroup_\\w+)\\s*\\(",
+      "\\b(?:CLONE_NEW\\w+|CLONE_INTO_CGROUP)\\b"
+    ],
+    "title": "Linux namespaces and cgroups",
+    "why": "Linux namespaces and cgroups describe isolation and resource control interfaces specific to Linux.",
+    "fix": "Review QNX process abilities and system configuration for isolation. Assess adaptive partitioning where supported for CPU budget needs.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 Adaptive Partitioning User's Guide; Security Guide: Abilities"
+  },
+  {
+    "id": "NET-IOPKT",
+    "severity": "blocker",
+    "category": "Networking",
+    "patterns": [
+      "(?<![\\w-])(?:io-pkt(?:-[\\w-]+)?|/dev/io-net\\b|npm-(?:tcpip(?:-v6)?|ttcpip|pppmgr|autoip|pppoe|qnet|pkt-[\\w.-]+))(?![\\w-])"
+    ],
+    "title": "Legacy QNX network stack",
+    "why": "QNX OS 8.0 ships io-sock as its network stack. io-pkt and legacy io-net startup commands and drivers need migration.",
+    "fix": "Choose an io-sock driver, link against shared libsocket, and review BSD socket options and deployment configuration. io-pkt-era devnp-* drivers need their io-sock equivalents; io-sock also ships devnp-* drivers, so check which stack a driver belongs to before replacing it.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 Migration Guide: Migrating from io-pkt to io-sock",
+    "scopes": [
+      "code",
+      "build",
+      "literal"
+    ]
+  },
+  {
+    "id": "FS-PROC",
+    "severity": "blocker",
+    "category": "Kernel filesystems",
+    "patterns": [
+      "^/proc/(?:cpuinfo|meminfo|stat|uptime|loadavg|mounts|version|sys(?:/[^\"\\n]*)?|net(?:/[^\"\\n]*)?|(?:self|thread-self|\\d+|%[duls]+)/(?:status|statm?|cmdline|environ|maps|mountinfo|limits|exe|cwd|fd|task|cgroup|ns)(?:/[^\"\\n]*)?)$"
+    ],
+    "title": "Linux procfs path",
+    "why": "Linux procfs files such as /proc/cpuinfo, /proc/meminfo and /proc/self/status differ from QNX process-manager paths such as /proc/<pid>/as.",
+    "fix": "Use sysconf() or confstr() for documented system properties, and QNX process-manager interfaces or documented devctl commands for process inspection.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 System Architecture: The /proc filesystem",
+    "scopes": [
+      "literal"
+    ]
+  },
+  {
+    "id": "FS-SYS",
+    "severity": "blocker",
+    "category": "Kernel filesystems",
+    "patterns": [
+      "^/sys(?:/[^\"\\n]*)?$"
+    ],
+    "title": "Linux sysfs path",
+    "why": "Linux sysfs represents kernel objects and driver attributes through a Linux-specific hierarchy.",
+    "fix": "Use the QNX driver's documented device path and devctl() interface, or an io-sock interface query for network properties.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: devctl()",
+    "scopes": [
+      "literal"
+    ]
+  },
+  {
+    "id": "GNU-INVOCATION",
+    "severity": "blocker",
+    "category": "GNU extensions",
+    "patterns": [
+      "\\b(?:program_invocation_(?:short_)?name)\\b"
+    ],
+    "title": "GNU invocation-name variables",
+    "why": "These glibc-specific globals are not portable process state.",
+    "fix": "Pass argv[0] into the code that initializes program diagnostics.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: Program startup"
+  },
+  {
+    "id": "GNU-STACKDUP",
+    "severity": "blocker",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:strdupa|strndupa)\\s*\\("
+    ],
+    "title": "GNU stack string duplication",
+    "why": "These GNU macros depend on glibc and stack allocation semantics.",
+    "fix": "Use strdup() or strndup() with checked allocation and free(), or copy into explicitly bounded storage.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: strdup()"
+  },
+  {
+    "id": "GNU-GETLINE",
+    "severity": "info",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:getline|getdelim)\\s*\\("
+    ],
+    "title": "POSIX line input",
+    "why": "QNX documents getline() and getdelim(). Feature mode and buffer ownership still matter when moving from a GNU build.",
+    "fix": "Use <stdio.h> with the appropriate feature macros, and free any buffer allocated by getline(). Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: getline()"
+  },
+  {
+    "id": "GNU-VASPRINTF",
+    "severity": "info",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:vasprintf|asprintf)\\s*\\("
+    ],
+    "title": "Allocating printf extension",
+    "why": "Allocating printf variants are extensions to ISO C and can depend on the SDP's active feature mode.",
+    "fix": "Confirm the declarations in <stdio.h> or use a checked two-pass vsnprintf() with va_copy() for varargs. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: asprintf(), vsnprintf()"
+  },
+  {
+    "id": "GNU-THREADNAME",
+    "severity": "info",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:pthread_setname_np|pthread_getname_np)\\s*\\("
+    ],
+    "title": "Nonportable thread-name extension",
+    "why": "QNX supports pthread_setname_np(). The _np interfaces have implementation-specific limits and behavior.",
+    "fix": "Check the declared signature, permitted name length and error handling for your target. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_setname_np()"
+  },
+  {
+    "id": "GNU-BACKTRACE",
+    "severity": "blocker",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:backtrace(?:_symbols(?:_fd)?)?)\\s*\\("
+    ],
+    "title": "GNU execinfo backtrace",
+    "why": "The GNU execinfo backtrace interface differs from QNX's documented diagnostic tools and legacy libbacktrace.",
+    "fix": "Remove the GNU calls from production paths. Use GDB or QNX dumper and preserve debug symbols.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 Technotes: Backtraces; Utilities Reference: dumper"
+  },
+  {
+    "id": "GNU-ALLOCATOR",
+    "severity": "warning",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:mallopt|malloc_info)\\s*\\("
+    ],
+    "title": "Allocator-specific controls",
+    "why": "glibc's allocator options and malloc_info() XML interface are implementation-specific. A same-named control can have different options.",
+    "fix": "Remove glibc tuning assumptions and use documented allocator diagnostics for your target. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: mallopt()"
+  },
+  {
+    "id": "GNU-ERROR",
+    "severity": "blocker",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:error|error_at_line)\\s*\\("
+    ],
+    "title": "GNU error reporting",
+    "why": "GNU error() and error_at_line() combine diagnostics and optional termination through a glibc-specific interface.",
+    "fix": "Use fprintf() with strerror() or perror(), and handle process termination explicitly.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: perror(), strerror()"
+  },
+  {
+    "id": "GNU-OBSTACK",
+    "severity": "blocker",
+    "category": "GNU extensions",
+    "patterns": [
+      "(?<!\\w)\\b(?:obstack_\\w+)\\s*\\(",
+      "\\bstruct\\s+obstack\\b",
+      "^obstack\\.h$"
+    ],
+    "title": "GNU obstack allocation",
+    "why": "Obstack depends on GNU allocation interfaces outside the portable C library contract.",
+    "fix": "Use a bounded arena you own, ordinary malloc()/free(), or a portable C++ allocator.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: malloc(), free()",
+    "scopes": [
+      "code",
+      "include"
+    ]
+  },
+  {
+    "id": "POSIX-AIO",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "(?<!\\w)\\b(?:aio_\\w+|lio_listio)\\s*\\("
+    ],
+    "title": "POSIX asynchronous I/O",
+    "why": "QNX supports POSIX AIO. Descriptor support and behavior need validation, particularly for io-sock sockets.",
+    "fix": "Check AIO support for the actual descriptor type and stack. For socket readiness consider nonblocking I/O with poll(). Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: aio_read(); io-sock User's Guide"
+  },
+  {
+    "id": "POSIX-MQUEUE",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "(?<!\\w)\\b(?:mq_\\w+)\\s*\\("
+    ],
+    "title": "POSIX message queues",
+    "why": "QNX SDP 8.0 provides mq_open() in libc, and queues work when the mqueue manager runs in the target image. Linux linker recipes and older QNX recipes using -lmqueue may differ from the selected SDP 8.0 implementation.",
+    "fix": "Link against libc (no -lmqueue on SDP 8.0), make sure the mqueue manager is started in the target image, then test creation and cleanup on the image. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: mq_open()"
+  },
+  {
+    "id": "POSIX-CANCEL",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "(?<!\\w)\\b(?:pthread_cancel|pthread_setcanceltype|pthread_testcancel)\\s*\\("
+    ],
+    "title": "Thread cancellation",
+    "why": "Deferred cancellation depends on the cancellation points reached by the target implementation and on cleanup-handler ordering.",
+    "fix": "Use cooperative shutdown where possible. Otherwise validate cancellation points and stack cleanup under load. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: pthread_cancel(), pthread_cleanup_push()"
+  },
+  {
+    "id": "POSIX-SIGEVENT",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "(?<!\\w)\\b(?:sigqueue)\\s*\\(",
+      "\\b(?:SIGEV_THREAD)\\b"
+    ],
+    "title": "Signal and callback delivery",
+    "why": "Queued signals and SIGEV_THREAD callbacks depend on queue limits, delivery context and the API registering the event.",
+    "fix": "Validate ordering and queue limits. Consider a QNX SIGEV_PULSE and a dedicated receiver for controlled execution. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: sigqueue(); System Architecture: Events"
+  },
+  {
+    "id": "NET-AI-FLAGS",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "\\b(?:AI_ADDRCONFIG|AI_V4MAPPED|AI_ALL|AI_IDN\\w*|AI_CANONIDN)\\b"
+    ],
+    "title": "Resolver hint flags",
+    "why": "Nonbaseline AI_* flags and address-selection behavior differ by C library and network stack.",
+    "fix": "Check <netdb.h> for the flags you use and handle unsupported flags explicitly. Test IPv4 and IPv6 on the target. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 C Library Reference: getaddrinfo()"
+  },
+  {
+    "id": "NET-MSG-FLAGS",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "\\b(?:MSG_NOSIGNAL|MSG_MORE|MSG_FASTOPEN|MSG_ZEROCOPY|MSG_CMSG_CLOEXEC|MSG_DONTWAIT|MSG_ERRQUEUE|MSG_CONFIRM|MSG_BATCH|MSG_WAITFORONE|MSG_CTRUNC|MSG_TRUNC|MSG_EOR|MSG_WAITALL|MSG_PEEK|MSG_OOB)\\b"
+    ],
+    "title": "Socket message flags",
+    "why": "MSG_* values are defined by the target headers, and behavior can vary by stack or socket family.",
+    "fix": "Review the flags in <sys/socket.h> and test the actual socket type. For SIGPIPE handling consult io-sock's documented options. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 io-sock User's Guide: Networking APIs"
+  },
+  {
+    "id": "NET-REUSEPORT",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "\\b(?:SO_REUSEPORT(?:_LB)?)\\b"
+    ],
+    "title": "Port sharing socket option",
+    "why": "SO_REUSEPORT availability and connection distribution can differ between Linux and io-sock.",
+    "fix": "Check support in the target headers and test bind and distribution behavior if multiple listeners share a port. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 io-sock User's Guide: Networking APIs"
+  },
+  {
+    "id": "NET-ACCEPT4",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "(?<!\\w)\\b(?:accept4)\\s*\\("
+    ],
+    "title": "accept4 extension",
+    "why": "SDP 8.0 io-sock documents accept4(). Verify the installed declarations and socket flags for the target configuration.",
+    "fix": "Use the documented flags where available. A fallback to accept() and fcntl() loses atomic close-on-exec behavior. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 io-sock User's Guide: Networking APIs"
+  },
+  {
+    "id": "NET-SENDFILE",
+    "severity": "warning",
+    "category": "POSIX and sockets",
+    "patterns": [
+      "(?<!\\w)\\b(?:sendfile(?:64)?|sendfilev)\\s*\\("
+    ],
+    "title": "Platform-specific sendfile",
+    "why": "sendfile has platform-specific availability, signatures and offset semantics. Linux's call shape is unsafe to assume on QNX.",
+    "fix": "Use a checked read()/send() loop with partial-write handling when the target lacks the required interface. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 io-sock User's Guide: Networking APIs"
+  },
+  {
+    "id": "API-SPLICE",
+    "severity": "blocker",
+    "category": "Linux APIs",
+    "patterns": [
+      "(?<!\\w)\\b(?:splice|vmsplice|tee)\\s*\\("
+    ],
+    "title": "Linux pipe buffer transfers",
+    "why": "Linux splice-family calls transfer or duplicate pipe buffers using a Linux-specific kernel API.",
+    "fix": "Use bounded buffers with read() and write(), and measure throughput and backpressure on QNX.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: read(), write()"
+  },
+  {
+    "id": "QNX-PULSES",
+    "severity": "info",
+    "category": "QNX opportunities",
+    "patterns": [
+      "(?<!\\w)\\b(?:poll|ppoll|select|pselect)\\s*\\("
+    ],
+    "title": "Consider a pulse-driven loop",
+    "why": "A POSIX descriptor loop is useful for portable sockets. Native QNX messages and notifications arrive on channels.",
+    "fix": "Keep poll() for descriptor readiness and consider a channel receiver for timers or control events.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 System Architecture: Message Passing"
+  },
+  {
+    "id": "QNX-SYSVIPC",
+    "severity": "info",
+    "category": "QNX opportunities",
+    "patterns": [
+      "(?<!\\w)\\b(?:msgget|shmget|semget)\\s*\\("
+    ],
+    "title": "Consider native IPC",
+    "why": "System V object lifetime and naming call for an explicit design review on QNX.",
+    "fix": "Consider MsgSend()/MsgReceive() for requests and POSIX shm_open() for shared buffers with explicit lifetime.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: shm_open(), MsgSend()"
+  },
+  {
+    "id": "QNX-LOGGING",
+    "severity": "info",
+    "category": "QNX opportunities",
+    "patterns": [
+      "(?<!\\w)\\b(?:syslog|openlog|closelog)\\s*\\("
+    ],
+    "title": "Consider QNX system logging",
+    "why": "The bundled QNX slog2 tooling can collect application events alongside other target logs.",
+    "fix": "For a native logging backend, register buffers with slog2_register(), log with slog2c(), and inspect them with slog2info.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: slog2_register(), slog2c()"
+  },
+  {
+    "id": "QNX-DAEMON",
+    "severity": "info",
+    "category": "QNX opportunities",
+    "patterns": [
+      "(?<!\\w)\\b(?:daemon)\\s*\\("
+    ],
+    "title": "Consider QNX daemon setup",
+    "why": "Daemonization choices affect process lifetime, open descriptors and supervision on QNX.",
+    "fix": "Review foreground execution under a supervisor or use documented procmgr_daemon() flags if needed.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: procmgr_daemon()"
+  },
+  {
+    "id": "QNX-IOCTL",
+    "severity": "info",
+    "category": "QNX opportunities",
+    "patterns": [
+      "\\bioctl\\s*\\(\\s*[^,;\\n]+,\\s*(?:SIOC\\w+|FION(?:BIO|READ))\\b"
+    ],
+    "title": "Audit socket ioctl requests",
+    "why": "BSD socket control requests can have different structures and support in io-sock.",
+    "fix": "Use documented socket queries for networking and consider devctl() for device-specific operations with documented commands.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 C Library Reference: devctl(); io-sock User's Guide: Networking APIs"
+  },
+  {
+    "id": "BUILD-LIBS",
+    "severity": "warning",
+    "category": "Build configuration",
+    "patterns": [
+      "(?<![\\w-])-(?:lpthread|lrt|ldl|luring)(?![\\w-])"
+    ],
+    "title": "Linux-oriented link flag",
+    "why": "Library boundaries differ across glibc and QNX. liburing depends on the Linux kernel ABI.",
+    "fix": "Let qcc supply its standard libraries and link io-sock applications against shared libsocket via -lsocket. For other libraries verify against your SDP headers. Before selecting a fallback, verify against your SDP headers.",
+    "confidence": "medium",
+    "reference": "QNX SDP 8.0 Utilities Reference: qcc; Migration Guide: libsocket.so",
+    "scopes": [
+      "build"
+    ]
+  },
+  {
+    "id": "BUILD-INCLUDE",
+    "severity": "warning",
+    "category": "Build configuration",
+    "patterns": [
+      "(?<![\\w./}$])(?:-I[ \\t]*)?/usr/include(?:/[\\w.+/-]*)?(?![\\w./-])"
+    ],
+    "title": "Hardcoded host include directory",
+    "why": "An absolute /usr/include search can pick up glibc headers while cross-compiling.",
+    "fix": "Use the qcc target defaults and resolve external dependencies under QNX_TARGET. Put dependency include paths in target-specific configuration.",
+    "confidence": "high",
+    "reference": "QNX SDP 8.0 Utilities Reference: qcc",
+    "scopes": [
+      "build"
+    ]
+  }
+]
