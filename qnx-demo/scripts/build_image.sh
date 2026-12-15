@@ -56,9 +56,18 @@ fi
 mkdir -p local/data/portpilot
 cp "$HERE/build/$ARCH/msg_server" "$HERE/build/$ARCH/msg_client" \
    "$HERE/build/$ARCH/resmgr_portpilot" local/data/portpilot/
+# mkqnximage only picks up local/data files listed in the data snippet.
+if ! grep -q "portpilot/msg_server" local/snippets/data_files.custom; then
+  cat >> local/snippets/data_files.custom <<'EOF'
+[uid=0 gid=0 dperms=755 type=dir] portpilot
+[uid=0 gid=0 perms=755] portpilot/msg_server=local/data/portpilot/msg_server
+[uid=0 gid=0 perms=755] portpilot/msg_client=local/data/portpilot/msg_client
+[uid=0 gid=0 perms=755] portpilot/resmgr_portpilot=local/data/portpilot/resmgr_portpilot
+EOF
+fi
 mkqnximage --build >> "$HERE/evidence/mkqnximage-$ARCH.log" 2>&1
 
-DISK="output/build/disk.qcow2"
+DISK="output/disk-qemu.vmdk"
 if [ ! -f "$DISK" ]; then
   echo "Expected disk image $IMG/$DISK not found; see evidence/mkqnximage-$ARCH.log" >&2
   exit 1
@@ -75,8 +84,11 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 echo "Booting QNX image (SSH on localhost:2222, log: $QEMU_LOG)"
-qemu-system-x86_64 -m 1024 -smp 2 \
-  -drive "file=$DISK,format=qcow2,if=virtio" \
+# Boot the IFS directly (same invocation as mkqnximage's runimage):
+# BIOS disk boot stalls under TCG emulation, -kernel multiboot does not.
+qemu-system-x86_64 -m 1024 -smp 2 --cpu max \
+  -kernel output/ifs.bin \
+  -drive "file=$DISK,if=ide,id=drv0" \
   -netdev "user,id=net0,hostfwd=tcp::2222-:22" \
   -device "virtio-net-pci,netdev=net0" \
   -serial "file:$QEMU_LOG" -display none \

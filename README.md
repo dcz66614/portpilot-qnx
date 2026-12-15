@@ -1,13 +1,15 @@
 # PortPilot for QNX
 
-PortPilot scans a C/C++ codebase and produces a QNX 8.0 porting plan. It detects the Linux-only APIs, io-pkt-era assumptions, `/proc` dependencies, and glibc-isms it knows about. Each finding gives a severity, the reason the construct breaks or behaves differently on QNX 8.0, and the QNX-native replacement. PortPilot also generates a `qcc` toolchain file, so the ported build starts from a working configuration.
+PortPilot scans a C/C++ codebase and produces a QNX 8.0 porting plan. It detects the Linux-only APIs, io-pkt-era assumptions, Linux `/proc` dependencies, and glibc-isms covered by its 52 rules. Each finding gives a severity, the reason the construct breaks or behaves differently on QNX 8.0, and a recommended QNX-native alternative. PortPilot also generates a `qcc` toolchain starter configuration for the ported build.
 
 PortPilot is a host tool for engineers moving POSIX/Linux services to QNX SDP 8.0 (QNX Everywhere). It runs anywhere Python 3.10+ runs, with zero third-party dependencies.
+
+PortPilot is intended for embedded software teams evaluating an existing Linux service before committing to a QNX migration. Developers can run the analyzer before setting up the QNX build, identify known platform-specific dependencies, export a Markdown migration checklist, and use severity-based exit codes to detect known portability regressions in CI. Rather than replacing the compiler or QNX documentation, PortPilot connects early source inspection to native implementation choices and subsequent target verification.
 
 ## Quickstart
 
 ```sh
-git clone <this-repo> && cd portpilot-qnx
+git clone https://github.com/dcz66614/portpilot-qnx.git && cd portpilot-qnx
 
 # 1. Scan the bundled Linux sample (an epoll echo server)
 python3 -m portpilot scan samples/linux-epoll-server
@@ -55,13 +57,13 @@ CLI options:
 |---|---|
 | `samples/linux-epoll-server/` | A realistic Linux service using epoll, eventfd, timerfd, signalfd, `/proc`, and backtrace. |
 | `samples/qnx-ported-server/` | The same service ported to a `poll()` loop, QNX pulse timer, and `name_attach` message-passing control channel under `#ifdef __QNX__`. Scans with zero blockers (0/0/1); host build verified; QNX build provided via `qcc` Makefile and CMake targets. |
-| `qnx-demo/` | QNX-target demo with a message-passing client/server (`MsgSend`/`MsgReceive`/`MsgReply`, pulse heartbeat) and a resource manager exposing `/dev/portpilot` with `devctl`. Protocol logic is host-unit-tested; QNX build uses `qcc`; `scripts/build_image.sh` builds a QEMU image with `mkqnximage`, boots it, and runs the on-target checks over SSH. |
+| `qnx-demo/` | QNX-target demo with a message-passing client/server (`MsgSend`/`MsgReceive`/`MsgReply`, pulse heartbeat) and a resource manager exposing `/dev/portpilot` with `devctl`. Protocol logic is host-unit-tested; QNX build uses `qcc`; `scripts/build_image.sh` builds a QEMU image with `mkqnximage`, boots it, and runs the on-target checks via the serial console. |
 | `tutorial/` | Codelab: *Port your first POSIX service to QNX 8.0 with PortPilot*. |
 
 ## Build and run instructions
 
 - QNX version: QNX SDP 8.0 (free non-commercial license via [QNX Everywhere](https://www.qnx.com/products/everywhere/)).
-- Target: QEMU x86_64 (`mkqnximage --type=qemu --arch=x86_64`); the demo also builds for `aarch64le`.
+- Target: QEMU x86_64 (`mkqnximage --type=qemu --arch=x86_64`), target-verified (see below); the build files also support `aarch64le`, which was not target-verified for this submission.
 - Toolchain: `qcc`/`q++` from SDP 8.0 (`-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64le`); the host tool requires Python 3.10+ only.
 
 ```sh
@@ -87,7 +89,16 @@ make -C qnx-demo image
 
 ## Verification status
 
-Verified on the host on 2026-12-13 with a clean rebuild. `make test` passes. It covers 31 Python unittests (lexer, rules, golden sample scans, toolchain determinism, and CLI behavior), the C protocol test suite, and both sample builds. Running `make demo` reproduces the before and after results above (14 blockers to 0). The QNX-target build and QEMU boot run through `make -C qnx-demo image`, which requires an SDP 8.0 installation; target evidence is captured under `qnx-demo/evidence/` when that step runs.
+Host verification, 2026-12-13, clean rebuild. `make test` passes. It covers 31 Python unittests (lexer, rules, golden sample scans, toolchain determinism, and CLI behavior), the C protocol test suite, and both sample builds. Running `make demo` reproduces the before and after results above (14 detected blockers to 0).
+
+Target verification, 2026-12-14, QNX SDP 8.0:
+
+- QNX OS: 8.0.0; target: QEMU x86_64 (mkqnximage); compiler: `qcc` / gcc_ntox86_64 12.2.0.
+- `msg_server`, `msg_client`, and `resmgr_portpilot` compiled cleanly with `qcc`.
+- Message exchanges: PASS (`msg_client: all exchanges passed`).
+- Resource manager read/write: PASS (`/dev/portpilot` counter 0 → 1).
+
+Raw logs from that run are in [`qnx-demo/evidence/`](qnx-demo/evidence/): the qcc build log, the mkqnximage log, the QEMU serial boot log, and the on-target run log. The target run exercised the native QNX demo (message passing + resource manager). The ported echo server itself is host-verified and builds with the `qcc` Makefile/CMake targets; it was not separately run on target for this submission. The QNX-target build and QEMU boot run through `make -C qnx-demo image`, which requires an SDP 8.0 installation.
 
 ## Limitations (honest)
 

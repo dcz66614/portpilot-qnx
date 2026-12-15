@@ -1,0 +1,91 @@
+== target identity ==
+$ uname -a
+uname -a
+
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+# $ ls -la /data/portpilot
+ls -la /data/portpilot
+
+total 220
+drwxr-xr-x  2 root root  4096 2026-12-14 20:28 .
+drwxr-xr-x  6 root root  4096 2026-12-14 20:28 ..
+-rwxr-xr-x  1 root root 26000 2026-12-14 19:58 msg_client
+-rwxr-xr-x  1 root root 32144 2026-12-14 19:58 msg_server
+-rwxr-xr-x  1 root root 46976 2026-12-14 19:58 resmgr_portpilot
+# == msg_server + msg_client ==
+$ /data/portpilot/msg_server > /tmp/msg_server.log 2>&1 &
+/data/portpilot/msg_server > /tmp/msg_server.log 2>&1 &
+
+[1] 610306
+# $ /data/portpilot/msg_client
+/data/portpilot/msg_client
+
+HELLO ok (16 bytes)
+ECHO ok: hello qnx
+ECHO ok: qnx pulses
+STATS ok (messages=4 echoes=2 bytes=19 errors=0)
+BYE ok
+msg_client: all exchanges passed
+# == resmgr check ==
+$ /data/portpilot/resmgr_portpilot > /tmp/resmgr.log 2>&1 &
+/data/portpilot/resmgr_portpilot > /tmp/resmgr.log 2>&1 &
+
+[2] 622606
+# $ cat /dev/portpilot
+cat /dev/portpilot
+
+counter=0 uptime=8
+# $ printf x > /dev/portpilot; cat /dev/portpilot
+printf x > /dev/portpilot; cat /dev/portpilot
+
+counter=1 uptime=15
+# == server log ==
+$ cat /tmp/msg_server.log
+cat /tmp/msg_server.log
+
+portpilot_demo server ready (channel 1)
+heartbeat 1 (messages=0 echoes=0)
+heartbeat 2 (messages=0 echoes=0)
+heartbeat 3 (messages=0 echoes=0)
+heartbeat 4 (messages=0 echoes=0)
+heartbeat 5 (messages=0 echoes=0)
+heartbeat 6 (messages=0 echoes=0)
+heartbeat 7 (messages=0 echoes=0)
+heartbeat 8 (messages=0 echoes=0)
+heartbeat 9 (messages=0 echoes=0)
+heartbeat 10 (messages=0 echoes=0)
+heartbeat 11 (messages=0 echoes=0)
+heartbeat 12 (messages=0 echoes=0)
+heartbeat 13 (messages=0 echoes=0)
+heartbeat 14 (messages=0 echoes=0)
+heartbeat 15 (messages=0 echoes=0)
+heartbeat 16 (messages=0 echoes=0)
+heartbeat 17 (messages=0 echoes=0)
+heartbeat 18 (messages=0 echoes=0)
+heartbeat 19 (messages=0 echoes=0)
+heartbeat 20 (messages=0 echoes=0)
+heartbeat 21 (messages=0 echoes=0)
+heartbeat 22 (messages=0 echoes=0)
+heartbeat 23 (messages=0 echoes=0)
+heartbeat 24 (messages=0 echoes=0)
+heartbeat 25 (messages=0 echoes=0)
+heartbeat 26 (messages=0 echoes=0)
+heartbeat 27 (messages=0 echoes=0)
+heartbeat 28 (messages=0 echoes=0)
+heartbeat 29 (messages=0 echoes=0)
+heartbeat 30 (messages=0 echoes=0)
+heartbeat 31 (messages=0 echoes=0)
+heartbeat 32 (messages=0 echoes=0)
+heartbeat 33 (messages=0 echoes=0)
+heartbeat 34 (messages=0 echoes=0)
+heartbeat 35 (messages=0 echoes=0)
+heartbeat 36 (messages=0 echoes=0)
+heartbeat 37 (messages=0 echoes=0)
+heartbeat 38 (messages=0 echoes=0)
+heartbeat 39 (messages=0 echoes=0)
+# == resmgr log ==
+$ cat /tmp/resmgr.log
+cat /tmp/resmgr.log
+
+/dev/portpilot ready
+# 

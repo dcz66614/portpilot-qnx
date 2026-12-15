@@ -24,14 +24,18 @@
 
 #ifdef __QNX__
 
+typedef struct _iofunc_attr iofunc_attr_t;
+typedef struct _iofunc_ocb iofunc_ocb_t;
+#define RESMGR_HANDLE_T iofunc_attr_t
+#define RESMGR_OCB_T iofunc_ocb_t
+#include <sys/iofunc.h>
 #include <devctl.h>
 #include <errno.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/dcmd.h>
+#include <sys/dcmd_all.h>
 #include <sys/dispatch.h>
-#include <sys/iofunc.h>
 #include <sys/neutrino.h>
 #include <sys/resmgr.h>
 #include <time.h>
@@ -78,7 +82,7 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
         return _RESMGR_NPARTS(0);
     }
     int available = snapshot_length - (int)ocb->offset;
-    int nbytes = msg->i.nbytes < available ? msg->i.nbytes : available;
+    int nbytes = (int)msg->i.nbytes < available ? (int)msg->i.nbytes : available;
     SETIOV(ctp->iov, snapshot + ocb->offset, nbytes);
     _IO_SET_READ_NBYTES(ctp, nbytes);
     ocb->offset += nbytes;

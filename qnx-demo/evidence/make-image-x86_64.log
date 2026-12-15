@@ -1,0 +1,5 @@
+./scripts/build_image.sh x86_64
+Booting QNX image (SSH on localhost:2222, log: /home/hatch/workspace/competitions/qnx-hackathon-2026/repo/qnx-demo/evidence/qemu-x86_64.log)
+Waiting for SSH...
+SSH did not come up within 120s; see /home/hatch/workspace/competitions/qnx-hackathon-2026/repo/qnx-demo/evidence/qemu-x86_64.log
+make: *** [Makefile:38: image] Error 1
